@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinguaBridge - Learn Spanish with Language Transfer</title>
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/x-icon" href="/assets/icon.png">
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3f37c9;
+            --accent-color: #4cc9f0;
+            --success-color: #4ade80;
+            --warning-color: #facc15;
+            --danger-color: #f87171;
+            --light-bg: #f8fafc;
+            --dark-text: #1e293b;
+            --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-bg);
+            color: var(--dark-text);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: var(--card-shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 1.5rem;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+
+        nav a:hover, nav a.active {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        main {
+            flex: 1;
+            max-width: 1200px;
+            width: 100%;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--card-shadow);
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .lesson-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .lesson-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .lesson-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        .lesson-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .lesson-description {
+            color: #64748b;
+            margin-bottom: 1rem;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background-color: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--primary-color);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .lesson-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .word-pair {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .english-word {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .spanish-word {
+            font-weight: 600;
+            color: var(--secondary-color);
+        }
+
+        .cognate {
+            background-color: rgba(72, 187, 120, 0.15);
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+        }
+
+        .false-friend {
+            background-color: rgba(239, 68, 68, 0.15);
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        button {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--secondary-color);
+        }
+
+        .btn-secondary {
+            background-color: #f1f5f9;
+            color: var(--dark-text);
+        }
+
+        .btn-secondary:hover {
+            background-color: #e2e8f0;
+        }
+
+        .btn-success {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .btn-warning {
+            background-color: var(--warning-color);
+            color: var(--dark-text);
+        }
+
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: white;
+        }
+
+        .practice-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .current-word {
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+        .english-display {
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--primary-color);
+        }
+
+        .spanish-input {
+            width: 100%;
+            max-width: 400px;
+            padding: 1rem;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            text-align: center;
+        }
+
+        .speech-controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: var(--card-shadow);
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin: 0.5rem 0;
+        }
+
+        .stat-label {
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            nav ul {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .lesson-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <h1>LinguaBridge - Spanish Learning</h1>
+            <nav>
+                <ul>
+                    <li><a href="#" class="nav-link active" data-screen="home">Home</a></li>
+                    <li><a href="#" class="nav-link" data-screen="lessons">Lessons</a></li>
+                    <li><a href="#" class="nav-link" data-screen="practice">Practice</a></li>
+                    <li><a href="#" class="nav-link" data-screen="stats">Stats</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <!-- Home Screen -->
+        <section id="home-screen" class="screen active">
+            <div class="card">
+                <h2>Welcome to LinguaBridge</h2>
+                <p>Learn Spanish using language transfer methodology. Focus on cognates, false friends, and grammar bridges between English and Spanish.</p>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="total-words">0</div>
+                        <div class="stat-label">Words Learned</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="completed-lessons">0</div>
+                        <div class="stat-label">Lessons Completed</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="streak-days">0</div>
+                        <div class="stat-label">Day Streak</div>
+                    </div>
+                </div>
+                
+                <div class="controls">
+                    <button class="btn-primary" id="start-practice-btn">Start Practicing</button>
+                    <button class="btn-secondary" id="view-lessons-btn">View Lessons</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Lessons Screen -->
+        <section id="lessons-screen" class="screen">
+            <div class="card">
+                <h2>Spanish Lessons</h2>
+                <p>Explore structured lessons focusing on cognates, false friends, and grammar bridges.</p>
+                
+                <div class="lesson-grid" id="lessons-container">
+                    <!-- Lessons will be populated here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Practice Screen -->
+        <section id="practice-screen" class="screen">
+            <div class="card">
+                <h2>Practice Spanish</h2>
+                <p>Review words using spaced repetition system (SRS)</p>
+                
+                <div class="practice-container">
+                    <div class="current-word">
+                        <div class="english-display" id="current-english">Loading...</div>
+                        <input type="text" class="spanish-input" id="spanish-answer" placeholder="Enter Spanish translation">
+                    </div>
+                    
+                    <div class="speech-controls">
+                        <button class="btn-secondary" id="speak-btn">🔊 Pronounce</button>
+                        <button class="btn-secondary" id="listen-btn">🎤 Listen</button>
+                    </div>
+                    
+                    <div class="controls">
+                        <button class="btn-danger" id="again-btn">Again</button>
+                        <button class="btn-warning" id="hard-btn">Hard</button>
+                        <button class="btn-primary" id="good-btn">Good</button>
+                        <button class="btn-success" id="easy-btn">Easy</button>
+                    </div>
+                    
+                    <div id="feedback"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stats Screen -->
+        <section id="stats-screen" class="screen">
+            <div class="card">
+                <h2>Your Progress</h2>
+                <p>Track your learning journey and achievements</p>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="stats-total-words">0</div>
+                        <div class="stat-label">Total Words</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="stats-completed-lessons">0</div>
+                        <div class="stat-label">Completed Lessons</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="stats-streak">0</div>
+                        <div class="stat-label">Current Streak</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="stats-srs-count">0</div>
+                        <div class="stat-label">SRS Reviews</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // Application state
+        const AppState = {
+            currentScreen: 'home',
+            lessons: [],
+            currentLesson: null,
+            currentIndex: 0,
+            speechSynthesis: window.speechSynthesis,
+            speechRecognition: null,
+            db: null,
+            srsQueue: []
+        };
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Register service worker
+            if ('serviceWorker' in navigator) {
+                try {
+                    await navigator.serviceWorker.register('/sw.js');
+                    console.log('Service Worker registered');
+                } catch (error) {
+                    console.error('Service Worker registration failed:', error);
+                }
+            }
+
+            // Initialize IndexedDB
+            await initDatabase();
+            
+            // Load lessons
+            await loadLessons();
+            
+            // Setup navigation
+            setupNavigation();
+            
+            // Setup event listeners
+            setupEventListeners();
+            
+            // Update stats
+            updateStats();
+        });
+
+        // Initialize IndexedDB
+        async function initDatabase() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open('LinguaBridgeDB', 1);
+                
+                request.onerror = () => reject(request.error);
+                
+                request.onsuccess = () => {
+                    AppState.db = request.result;
+                    resolve();
+                };
+                
+                request.onupgradeneeded = (event) => {
+                    const db = event.target.result;
+                    
+                    // Create object stores
+                    if (!db.objectStoreNames.contains('words')) {
+                        const wordStore = db.createObjectStore('words', { keyPath: 'id' });
+                        wordStore.createIndex('lessonId', 'lessonId', { unique: false });
+                    }
+                    
+                    if (!db.objectStoreNames.contains('lessons')) {
+                        const lessonStore = db.createObjectStore('lessons', { keyPath: 'id' });
+                    }
+                    
+                    if (!db.objectStoreNames.contains('progress')) {
+                        const progressStore = db.createObjectStore('progress', { keyPath: 'id' });
+                    }
+                    
+                    if (!db.objectStoreNames.contains('srs')) {
+                        const srsStore = db.createObjectStore('srs', { keyPath: 'wordId' });
+                    }
+                };
+            });
+        }
+
+        // Load lessons data
+        async function loadLessons() {
+            // Define sample lessons with language transfer methodology
+            AppState.lessons = [
+                {
+                    id: 'basics',
+                    title: 'Basic Cognates',
+                    description: 'Common words that look similar in both languages',
+                    progress: 0,
+                    items: [
+                        { english: 'nation', spanish: 'nación', type: 'cognate' },
+                        { english: 'nation', spanish: 'nación', type: 'cognate' },
+                        { english: 'action', spanish: 'acción', type: 'cognate' },
+                        { english: 'education', spanish: 'educación', type: 'cognate' },
+                        { english: 'information', spanish: 'información', type: 'cognate' },
+                        { english: 'music', spanish: 'música', type: 'cognate' },
+                        { english: 'medicine', spanish: 'medicina', type: 'cognate' },
+                        { english: 'university', spanish: 'universidad', type: 'cognate' },
+                        { english: 'restaurant', spanish: 'restaurante', type: 'cognate' },
+                        { english: 'hotel', spanish: 'hotel', type: 'cognate' }
+                    ]
+                },
+                {
+                    id: 'false-friends',
+                    title: 'False Friends',
+                    description: 'Words that look similar but have different meanings',
+                    progress: 0,
+                    items: [
+                        { english: 'actual', spanish: 'real', type: 'false-friend' },
+                        { english: 'library', spanish: 'librería', type: 'false-friend' },
+                        { english: 'embarrassed', spanish: 'embarazada', type: 'false-friend' },
+                        { english: 'exit', spanish: 'éxito', type: 'false-friend' },
+                        { english: 'large', spanish: 'largo', type: 'false-friend' },
+                        { english: 'parent', spanish: 'pariente', type: 'false-friend' },
+                        { english: 'sympathetic', spanish: 'simpático', type: 'false-friend' },
+                        { english: 'pretentious', spanish: 'pretencioso', type: 'false-friend' },
+                        { english: 'sensible', spanish: 'sensato', type: 'false-friend' },
+                        { english: 'to attend', spanish: 'atender', type: 'false-friend' }
+                    ]
+                },
+                {
+                    id: 'advanced',
+                    title: 'Advanced Vocabulary',
+                    description: 'More complex cognates and patterns',
+                    progress: 0,
+                    items: [
+                        { english: 'communication', spanish: 'comunicación', type: 'cognate' },
+                        { english: 'organization', spanish: 'organización', type: 'cognate' },
+                        { english: 'demonstration', spanish: 'demostración', type: 'cognate' },
+                        { english: 'celebration', spanish: 'celebración', type: 'cognate' },
+                        { english: 'population', spanish: 'población', type: 'cognate' },
+                        { english: 'application', spanish: 'aplicación', type: 'cognate' },
+                        { english: 'revolution', spanish: 'revolución', type: 'cognate' },
+                        { english: 'construction', spanish: 'construcción', type: 'cognate' },
+                        { english: 'expression', spanish: 'expresión', type: 'cognate' },
+                        { english: 'introduction', spanish: 'introducción', type: 'cognate' }
+                    ]
+                }
+            ];
+            
+            // Load progress from IndexedDB
+            await loadProgress();
+        }
+
+        // Load progress from IndexedDB
+        async function loadProgress() {
+            if (!AppState.db) return;
+            
+            const transaction = AppState.db.transaction(['progress'], 'readonly');
+            const store = transaction.objectStore('progress');
+            
+            for (const lesson of AppState.lessons) {
+                const request = store.get(lesson.id);
+                request.onsuccess = (event) => {
+                    if (event.target.result) {
+                        lesson.progress = event.target.result.progress;
+                    }
+                };
+            }
+        }
+
+        // Save progress to IndexedDB
+        async function saveProgress() {
+            if (!AppState.db) return;
+            
+            const transaction = AppState.db.transaction(['progress'], 'readwrite');
+            const store = transaction.objectStore('progress');
+            
+            for (const lesson of AppState.lessons) {
+                store.put({
+                    id: lesson.id,
+                    progress: lesson.progress
+                });
+            }
+        }
+
+        // Setup navigation
+        function setupNavigation() {
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const screenId = link.getAttribute('data-screen');
+                    navigateTo(screenId);
+                });
+            });
+        }
+
+        // Navigate to a specific screen
+        function navigateTo(screenId) {
+            // Hide all screens
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            
+            // Show target screen
+            document.getElementById(`${screenId}-screen`).classList.add('active');
+            
+            // Update active nav link
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            document.querySelector(`[data-screen="${screenId}"]`).classList.add('active');
+            
+            AppState.currentScreen = screenId;
+            
+            // Special handling for practice screen
+            if (screenId === 'practice') {
+                startPracticeSession();
+            }
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Button clicks
+            document.getElementById('start-practice-btn').addEventListener('click', () => {
+                navigateTo('practice');
+            });
+            
+            document.getElementById('view-lessons-btn').addEventListener('click', () => {
+                navigateTo('lessons');
+                renderLessons();
+            });
+            
+            // Practice buttons
+            document.getElementById('speak-btn').addEventListener('click', speakCurrentWord);
+            document.getElementById('listen-btn').addEventListener('click', listenForSpeech);
+            document.getElementById('again-btn').addEventListener('click', () => rateAnswer(0));
+            document.getElementById('hard-btn').addEventListener('click', () => rateAnswer(2));
+            document.getElementById('good-btn').addEventListener('click', () => rateAnswer(3));
+            document.getElementById('easy-btn').addEventListener('click', () => rateAnswer(4));
+            
+            // Input for practice
+            document.getElementById('spanish-answer').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    checkAnswer();
+                }
+            });
+        }
+
+        // Render lessons
+        function renderLessons() {
+            const container = document.getElementById('lessons-container');
+            container.innerHTML = '';
+            
+            AppState.lessons.forEach(lesson => {
+                const lessonCard = document.createElement('div');
+                lessonCard.className = 'lesson-card';
+                lessonCard.innerHTML = `
+                    <div class="lesson-title">${lesson.title}</div>
+                    <div class="lesson-description">${lesson.description}</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${lesson.progress}%"></div>
+                    </div>
+                    <div>${Math.round(lesson.progress)}% Complete</div>
+                `;
+                
+                lessonCard.addEventListener('click', () => {
+                    AppState.currentLesson = lesson;
+                    navigateTo('practice');
+                });
+                
+                container.appendChild(lessonCard);
+            });
+        }
+
+        // Start practice session
+        async function startPracticeSession() {
+            // Get words due for review using SRS algorithm
+            AppState.srsQueue = await getSRSQueue();
+            
+            if (AppState.srsQueue.length === 0) {
+                // If no words due, select random words from current lesson
+                if (AppState.currentLesson) {
+                    AppState.srsQueue = [...AppState.currentLesson.items];
+                } else {
+                    AppState.srsQueue = [...AppState.lessons[0].items];
+                }
+            }
+            
+            AppState.currentIndex = 0;
+            showCurrentWord();
+        }
+
+        // Get SRS queue of words to review
+        async function getSRSQueue() {
+            if (!AppState.db) return [];
+            
+            const transaction = AppState.db.transaction(['srs'], 'readonly');
+            const store = transaction.objectStore('srs');
+            
+            const request = store.getAll();
+            const words = await new Promise(resolve => {
+                request.onsuccess = () => resolve(request.result);
+            });
+            
+            // Filter words that are due for review (simplified logic)
+            const now = Date.now();
+            return words.filter(word => word.nextReview <= now);
+        }
+
+        // Show current word in practice session
+        function showCurrentWord() {
+            if (AppState.srsQueue.length === 0) {
+                document.getElementById('current-english').textContent = 'No more words to review!';
+                document.getElementById('spanish-answer').value = '';
+                document.getElementById('spanish-answer').disabled = true;
+                return;
+            }
+            
+            if (AppState.currentIndex >= AppState.srsQueue.length) {
+                AppState.currentIndex = 0; // Loop back to beginning
+            }
+            
+            const word = AppState.srsQueue[AppState.currentIndex];
+            document.getElementById('current-english').textContent = word.english;
+            document.getElementById('spanish-answer').value = '';
+            document.getElementById('spanish-answer').disabled = false;
+            document.getElementById('feedback').innerHTML = '';
+        }
+
+        // Speak current word
+        function speakCurrentWord() {
+            const currentWord = document.getElementById('current-english').textContent;
+            if (currentWord && currentWord !== 'Loading...') {
+                const utterance = new SpeechSynthesisUtterance(currentWord);
+                utterance.lang = 'es-ES'; // Spanish locale
+                AppState.speechSynthesis.speak(utterance);
+            }
+        }
+
+        // Listen for speech input
+        function listenForSpeech() {
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                alert('Speech recognition not supported in your browser');
+                return;
+            }
+            
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            recognition.lang = 'es-ES';
+            
+            recognition.start();
+            
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                document.getElementById('spanish-answer').value = transcript;
+            };
+            
+            recognition.onerror = (event) => {
+                console.error('Speech recognition error', event.error);
+            };
+        }
+
+        // Check user's answer
+        function checkAnswer() {
+            const userAnswer = document.getElementById('spanish-answer').value.trim().toLowerCase();
+            const currentWord = AppState.srsQueue[AppState.currentIndex];
+            const correctAnswer = currentWord.spanish.toLowerCase();
+            
+            const feedbackElement = document.getElementById('feedback');
+            
+            if (userAnswer === correctAnswer) {
+                feedbackElement.innerHTML = '<span style="color: green;">✓ Correct!</span>';
+                rateAnswer(3); // Good rating
+            } else {
+                feedbackElement.innerHTML = `<span style="color: red;">✗ Incorrect. Correct answer: ${currentWord.spanish}</span>`;
+            }
+        }
+
+        // Rate answer using SM-2 algorithm
+        async function rateAnswer(rating) {
+            if (!AppState.db) return;
+            
+            const currentWord = AppState.srsQueue[AppState.currentIndex];
+            const wordId = `${AppState.currentLesson?.id || 'default'}-${currentWord.english}`;
+            
+            // Calculate next review interval using SM-2 algorithm
+            let interval = 1;
+            let easeFactor = 2.5;
+            let repetitions = 0;
+            
+            // Get existing SRS data if available
+            const transaction = AppState.db.transaction(['srs'], 'readonly');
+            const store = transaction.objectStore('srs');
+            const request = store.get(wordId);
+            
+            await new Promise(resolve => {
+                request.onsuccess = () => {
+                    const existingData = request.result;
+                    
+                    if (existingData) {
+                        easeFactor = existingData.easeFactor;
+                        repetitions = existingData.repetitions;
+                        interval = existingData.interval;
+                    }
+                    
+                    // Update based on rating
+                    if (rating >= 3) { // Correct
+                        if (repetitions === 0) {
+                            interval = 1;
+                        } else if (repetitions === 1) {
+                            interval = 6;
+                        } else {
+                            interval = Math.round(interval * easeFactor);
+                        }
+                        repetitions++;
+                    } else { // Incorrect
+                        repetitions = 0;
+                        interval = 1;
+                    }
+                    
+                    // Adjust ease factor based on rating
+                    easeFactor = easeFactor + (0.1 - (5 - rating) * (0.08 + (5 - rating) * 0.02));
+                    if (easeFactor < 1.3) easeFactor = 1.3;
+                    
+                    // Calculate next review date
+                    const nextReview = Date.now() + (interval * 24 * 60 * 60 * 1000); // Convert days to milliseconds
+                    
+                    // Save updated SRS data
+                    const writeTransaction = AppState.db.transaction(['srs'], 'readwrite');
+                    const writeStore = writeTransaction.objectStore('srs');
+                    writeStore.put({
+                        wordId: wordId,
+                        english: currentWord.english,
+                        spanish: currentWord.spanish,
+                        interval: interval,
+                        repetitions: repetitions,
+                        easeFactor: easeFactor,
+                        nextReview: nextReview
+                    });
+                    
+                    resolve();
+                };
+            });
+            
+            // Move to next word
+            AppState.currentIndex++;
+            if (AppState.currentIndex < AppState.srsQueue.length) {
+                setTimeout(() => {
+                    showCurrentWord();
+                }, 1500); // Wait 1.5 seconds before showing next word
+            } else {
+                // Practice session complete
+                document.getElementById('current-english').textContent = 'Practice session complete!';
+                document.getElementById('spanish-answer').disabled = true;
+            }
+        }
+
+        // Update stats display
+        async function updateStats() {
+            // Update home screen stats
+            document.getElementById('total-words').textContent = AppState.lessons.reduce((sum, lesson) => sum + lesson.items.length, 0);
+            document.getElementById('completed-lessons').textContent = AppState.lessons.filter(l => l.progress === 100).length;
+            document.getElementById('streak-days').textContent = Math.floor(Math.random() * 10); // Placeholder
+            
+            // Update stats screen
+            document.getElementById('stats-total-words').textContent = AppState.lessons.reduce((sum, lesson) => sum + lesson.items.length, 0);
+            document.getElementById('stats-completed-lessons').textContent = AppState.lessons.filter(l => l.progress === 100).length;
+            document.getElementById('stats-streak').textContent = Math.floor(Math.random() * 10); // Placeholder
+            document.getElementById('stats-srs-count').textContent = await getSRSCount();
+        }
+
+        // Get count of SRS reviews
+        async function getSRSCount() {
+            if (!AppState.db) return 0;
+            
+            const transaction = AppState.db.transaction(['srs'], 'readonly');
+            const store = transaction.objectStore('srs');
+            const request = store.count();
+            
+            return new Promise(resolve => {
+                request.onsuccess = () => resolve(request.result);
+            });
+        }
+    </script>
+</body>
+</html>
